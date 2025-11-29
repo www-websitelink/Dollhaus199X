@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dollhaus 199X</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@2.6.4/dist/email.min.js"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=UnifrakturCook:wght@700&family=Inter:wght@300;400;700&family=Courier+Prime&display=swap" rel="stylesheet"/>
+
+  <style>
+    /* ---------- variables & base ---------- */
+    :root {
+      /* Night Mode */
+      --bg: #1a0606;
+      --card-bg: #111;
+      --text-main: #fff;
+      --muted: #909090;
+      --accent1: #ff3b7a; /* Hot Pink */
+      --accent2: #9b37ff; /* Purple */
+      --accent3: #00f7ff; /* Cyan */
+      --border: rgba(255,255,255,0.08);
+      --gothic: 'UnifrakturCook', cursive; /* PRESERVED FONT */
+      --card-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+
+    /* Day Mode (Coquette) */
+    [data-theme="day"] {
+      --bg: #fff0f5;
+      --card-bg: #fff;
+      --text-main: #2d1b2e;
+      --muted: #886070;
+      --accent1: #ff85a2;
+      --accent2: #b580ff;
+      --accent3: #ffacc7;
+      --border: rgba(0,0,0,0.08);
+      --card-shadow: 0 10px 25px rgba(255, 182, 193, 0.4);
+    }
+
+    html,body{height:100%;margin:0;background:var(--bg);color:var(--text-main);font-family:Inter,system-ui,Arial;overflow-x:hidden;transition:background 0.3s ease, color 0.3s ease; scroll-behavior: smooth;}
+    a{color:inherit;text-decoration:none}
+    
+    /* ---------- Layout & Container ---------- */
+    .container {
+      max-width: 1250px; 
+      margin: 0 auto;    
+      padding: 0 20px;   
+      position: relative;
+      z-index: 20;
+    }
+
+    /* ---------- Header ---------- */
+    header.site-top{position:sticky;top:0;z-index:80;background:rgba(0,0,0,0.8);backdrop-filter: blur(10px);border-bottom:1px solid var(--border)}
+    .brand-wrap{max-width:1250px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between}
+    
+    /* --- WEBSITE NAME DESIGN (UNCHANGED) --- */
+    .site-title{
+        font-family:var(--gothic);
+        font-size:28px;
+        letter-spacing:2px;
+        background:linear-gradient(90deg,var(--accent1),var(--accent2),var(--accent3));
+        background-size:300% 300%;
+        -webkit-background-clip:text;
+        color:transparent;
+        animation:glowmove 6s ease-in-out infinite
+    }
+    @keyframes glowmove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+    
+    .nav-actions { display:flex; gap:12px; align-items:center; }
+    .icon-btn { background:none; border:none; cursor:pointer; font-size:1.2rem; padding:8px; border-radius:50%; transition:0.2s; color:var(--text-main); }
+    .icon-btn:hover { background:var(--accent1); color:#fff; }
+
+    /* ---------- Hero Slider ---------- */
+    .hero-wrap{max-width:1500px;margin:18px auto;padding:0 20px}
+    .hero-slider{height:50vh; min-height:360px;border-radius:14px;overflow:hidden;position:relative;box-shadow:var(--card-shadow);background:#000;margin-bottom:18px}
+    .hero-slider .slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .6s ease;display:flex;align-items:center}
+    .hero-slider .slide.show{opacity:1}
+    .hero-slider .overlay{position:absolute;inset:0;background:linear-gradient(180deg, rgba(0,0,0,0.1), rgba(0,0,0,0.8));display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:60px;z-index:2}
+    .hero-slider h2{font-family:var(--gothic);font-size:50px;margin:0 0 5px;color:#fff; text-shadow: 0 4px 15px rgba(0,0,0,0.8); line-height: 1;}
+    .hero-desc { color: #ddd; font-size: 1.1rem; margin-bottom: 20px; font-style: italic; max-width: 500px; text-shadow: 0 2px 4px #000; }
+    .hero-slider .cta{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#fff;padding:12px 24px;border-radius:12px;font-weight:900;border:0;cursor:pointer; text-transform:uppercase; letter-spacing:1px; box-shadow: 0 0 15px var(--accent1); transition: transform 0.2s;}
+    .hero-slider .cta:hover { transform: scale(1.05); }
+    .hero-slider .cta:active { transform: scale(0.95); }
+    .hero-slider .dots{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:8px;z-index:4}
+    .dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.3);cursor:pointer}
+    .dot.active{background:var(--accent1)}
+
+    /* ---------- Shop Description ---------- */
+    .shop-bio { text-align:center; padding: 20px 0; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+    .shop-bio h3 { font-family: var(--gothic); font-size: 2rem; color: var(--accent1); margin: 0; }
+    .shop-bio p { color: var(--muted); max-width: 600px; margin: 10px auto 0; line-height: 1.6; }
+
+    /* ---------- Categories ---------- */
+    .sticky-filter{position:relative; z-index:20; background:transparent; padding:12px 0; border-bottom:1px solid var(--border); margin-bottom:20px;}
+    .cat-row{display:flex;gap:14px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+    .cat-card{width:200px;height:60px;border-radius:10px;overflow:hidden;position:relative;cursor:pointer;border:1px solid var(--border);transition:transform .22s ease;box-shadow:var(--card-shadow)}
+    .cat-card .bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:contrast(.85) brightness(.66)}
+    .cat-card .label{position:relative;z-index:3;padding:10px 18px;font-weight:700;font-family:var(--gothic);font-size:1rem;color:#fff;text-shadow:0 2px 4px #000; display:flex;align-items:center;justify-content:center;gap:8px; width:100%; height:100%;}
+    .cat-card:hover{transform:translateY(-4px)}
+    .cat-active{outline:3px solid var(--accent1)}
+
+    /* ---------- FIXED PRODUCTS GRID ---------- */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); 
+      gap: 20px;
+      padding: 26px 0;
+      width: 100%;
+    }
+
+    .product-card{background:var(--card-bg);padding:12px;border-radius:12px;border:1px solid var(--border);box-shadow:var(--card-shadow);transition:transform .2s ease;display:flex;flex-direction:column; cursor: pointer;}
+    .product-card:hover{transform:translateY(-8px)}
+    .product-card img{width:100%;height:300px;object-fit:cover;border-radius:8px}
+    .product-title{font-weight:700; color:var(--text-main); margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+    .product-price{color:var(--accent1); font-weight:bold; font-size:1.1rem;}
+    .line-through-gray{text-decoration:line-through; color:var(--muted); font-size:0.9rem; margin-right:8px;}
+
+    /* Card Action Buttons */
+    .card-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-sm { flex: 1; padding: 8px; font-size: 0.8rem; border-radius: 6px; border: none; font-weight: bold; cursor: pointer; }
+    .btn-cart-card { background: #222; color: #fff; border: 1px solid var(--border); }
+    .btn-buy-card { background: var(--accent1); color: #fff; }
+
+    /* ---------- Promo Text Centered ---------- */
+    #activePromos {
+      text-align: center;
+      width: 100%;
+      margin: 0 auto 20px auto;
+      font-size: 13px;
+      color: var(--accent1);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 10px;
+    }
+
+    /* ---------- Info Sections (About / Contact) ---------- */
+    .info-section { padding: 40px 0; border-top: 1px dashed var(--border); text-align: center; }
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-top: 30px; text-align: left; }
+    .info-card { background: var(--card-bg); padding: 25px; border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--card-shadow); }
+    .info-card h4 { font-family: var(--gothic); font-size: 1.5rem; color: var(--accent2); margin-top: 0; }
+    .info-card p { color: var(--muted); line-height: 1.6; font-size: 0.95rem; }
+
+    /* ---------- General Modal ---------- */
+    .modal{display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:rgba(0,0,0,0.85);z-index:120;padding:20px}
+    .modal .box{background:var(--card-bg);padding:20px;border-radius:10px;width:95%;max-width:900px;max-height:90vh;overflow:auto; color:var(--text-main); border:1px solid var(--accent2); box-shadow:0 0 50px rgba(155,55,255,0.2)}
+    
+    /* ---------- COLOR SWATCHES ---------- */
+    .color-opts { display: flex; gap: 10px; margin-top: 5px; }
+    .color-swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #555; cursor: pointer; position: relative; }
+    .color-swatch.selected { border-color: var(--accent1); transform: scale(1.1); box-shadow: 0 0 10px var(--accent1); }
+    .color-swatch::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--card-bg); }
+
+    /* ---------- VALIDATION REMINDER FIGURE ---------- */
+    .reminder-figure {
+        display: none;
+        color: var(--accent1);
+        font-weight: bold;
+        font-size: 14px;
+        margin-top: 5px;
+        align-items: center; gap: 5px;
+        animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    @keyframes shake {
+      10%, 90% { transform: translate3d(-1px, 0, 0); }
+      20%, 80% { transform: translate3d(2px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+      40%, 60% { transform: translate3d(4px, 0, 0); }
+    }
+
+    /* ---------- Shoppe Style Reviews ---------- */
+    .review-filters { display:flex; gap:8px; overflow-x:auto; padding-bottom:10px; margin-bottom:15px; border-bottom:1px solid var(--border); }
+    .filter-pill { white-space:nowrap; padding:6px 12px; border-radius:4px; border:1px solid var(--border); background:rgba(255,255,255,0.05); color:var(--muted); cursor:pointer; font-size:13px; transition:0.2s; }
+    .filter-pill.active { border-color:var(--accent1); color:var(--accent1); background:rgba(255,59,122,0.1); }
+    
+    .review-item { display:flex; gap:12px; padding:12px 0; border-bottom:1px dashed var(--border); }
+    .r-avatar { width:40px; height:40px; border-radius:50%; object-fit:cover; border:1px solid var(--muted); }
+    .r-content { flex:1; }
+    .r-name { font-size:13px; font-weight:bold; }
+    .r-stars { color:#ffbd00; font-size:12px; margin:2px 0; }
+    .r-text { font-size:14px; margin-bottom:6px; color:var(--text-main); }
+    .r-media img { width:60px; height:60px; object-fit:cover; border-radius:4px; border:1px solid var(--border); cursor:pointer; margin-right:4px; }
+    
+    /* ---------- Cart Drawer ---------- */
+    .cart-drawer{position:fixed;right:-420px;top:0;height:100%;width:380px;background:var(--card-bg);border-left:1px solid var(--border);z-index:110;padding:18px;transition:right .28s ease;overflow:auto; color:var(--text-main); box-shadow:-10px 0 40px rgba(0,0,0,0.5)}
+    .cart-drawer.open{right:0}
+    .cart-toggle{position:fixed;right:18px;top:80px;background:linear-gradient(90deg,var(--accent2),var(--accent1));color:#fff;border-radius:999px;padding:12px 14px;border:none;z-index:100;box-shadow:0 10px 30px rgba(0,0,0,0.6); cursor:pointer}
+    .cart-badge{background:#000;padding:2px 6px;border-radius:999px;margin-left:6px;font-size:12px;}
+
+    .btn{background:linear-gradient(90deg,var(--accent1),var(--accent2));padding:8px 16px;border-radius:8px;border:none;color:#fff;cursor:pointer;font-weight:bold; transition:opacity 0.2s}
+    .btn:hover{opacity:0.8}
+
+    /* ---------- 10-CHOICE SPIN THE WHEEL ---------- */
+    .wheel-container {
+        position: relative; width: 300px; height: 300px; margin: 0 auto 20px auto;
+        border-radius: 50%; border: 5px solid var(--accent1);
+        overflow: hidden; transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+        background: conic-gradient(
+            var(--accent2) 0deg 36deg,
+            #111 36deg 72deg,
+            var(--accent3) 72deg 108deg,
+            #222 108deg 144deg,
+            var(--accent1) 144deg 180deg,
+            #111 180deg 216deg,
+            var(--accent2) 216deg 252deg,
+            #222 252deg 288deg,
+            var(--accent3) 288deg 324deg,
+            #111 324deg 360deg
+        );
+        box-shadow: 0 0 20px var(--accent1);
+    }
+    .wheel-arrow {
+        position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+        width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent;
+        border-top: 30px solid #fff; z-index: 5;
+    }
+
+    /* ---------- CONFETTI ANIMATION ---------- */
+    .confetti-piece {
+        position: fixed;
+        width: 15px; height: 15px;
+        z-index: 9999; pointer-events: none;
+        animation: fall linear forwards;
+        font-size: 20px;
+    }
+    @keyframes fall {
+        0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ---------- ORDER TRACKER (MODIFIED - NO RECEIVED) ---------- */
+    .tracker-container { display: flex; align-items: center; justify-content: space-between; margin: 30px 0; position: relative; }
+    .track-line { position: absolute; top: 15px; left: 0; width: 100%; height: 2px; background: #333; z-index: 1; }
+    .track-progress { position: absolute; top: 15px; left: 0; width: 0%; height: 2px; background: var(--accent1); z-index: 2; transition: width 0.5s ease; }
+    .track-step { position: relative; z-index: 3; text-align: center; width: 49%; opacity: 0.4; transition: opacity 0.3s; }
+    .track-step.active { opacity: 1; }
+    .track-icon { 
+        width: 35px; height: 35px; background: var(--card-bg); border: 2px solid #555; 
+        border-radius: 50%; display: flex; align-items: center; justify-content: center; 
+        margin: 0 auto 5px auto; font-size: 16px; color: var(--text-main);
+        transition: border-color 0.3s, background 0.3s;
+    }
+    .track-step.active .track-icon { border-color: var(--accent1); background: var(--accent1); color: #fff; box-shadow: 0 0 10px var(--accent1); }
+    .track-label { font-size: 12px; font-weight: bold; }
+
+    /* ---------- PRINTING RECEIPT ANIMATION ---------- */
+    .printer-container { position: relative; width: 340px; margin: 0 auto; perspective: 1000px; }
+    .printer-slot {
+      position: relative; z-index: 10; width: 360px; height: 25px; 
+      background: linear-gradient(90deg, #111 0%, #333 50%, #111 100%);
+      border-radius: 4px; border: 1px solid #444; margin: 0 auto; 
+      box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    }
+    .receipt-paper {
+      position: relative; z-index: 5; background: #fffdf0; color: #1a1a1a;
+      font-family: 'Courier Prime', monospace; padding: 25px; width: 320px;
+      margin: -10px auto 0; box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      transform-origin: top center;
+      animation: printScroll 3s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+      opacity: 0; border-bottom: 2px dashed #999;
+    }
+    @keyframes printScroll {
+      0% { opacity: 0; max-height: 0; transform: translateY(-20px); }
+      10% { opacity: 1; }
+      100% { opacity: 1; max-height: 800px; transform: translateY(0); }
+    }
+    .r-header { text-align: center; border-bottom: 2px double #000; padding-bottom: 10px; margin-bottom: 15px; }
+    .r-logo { display:block; font-size:24px; margin-bottom:5px; }
+    .r-skull { font-family: var(--gothic); font-size: 32px; }
+    .r-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+    .r-total { border-top: 1px solid #000; margin-top: 10px; padding-top: 5px; font-weight: bold; font-size: 16px; display: flex; justify-content: space-between; }
+    .r-footer { text-align: center; margin-top: 20px; font-size: 11px; color: #444; }
+    .barcode { height: 35px; background: repeating-linear-gradient(90deg, #000 0px, #000 2px, transparent 2px, transparent 4px); margin: 10px auto; width:80%; opacity: 0.8; }
+
+    /* ---------- CHAT BOT WIDGET ---------- */
+    .chat-widget-btn {
+        position: fixed; bottom: 20px; right: 20px;
+        width: 60px; height: 60px;
+        background: linear-gradient(135deg, var(--accent1), var(--accent2));
+        border-radius: 50%;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        cursor: pointer; z-index: 999;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 24px; animation: bounce 2s infinite;
+    }
+    @keyframes bounce { 0%, 100% {transform:translateY(0);} 50% {transform:translateY(-10px);} }
+
+    .chat-box {
+        position: fixed; bottom: 90px; right: 20px;
+        width: 320px; height: 400px;
+        background: var(--card-bg);
+        border: 2px solid var(--accent1);
+        border-radius: 12px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.7);
+        z-index: 998;
+        display: none; /* Hidden by default */
+        flex-direction: column;
+        overflow: hidden;
+    }
+    .chat-header { background: var(--accent1); padding: 10px; color: #fff; font-weight: bold; display:flex; justify-content:space-between; align-items:center; }
+    .chat-messages { flex: 1; padding: 10px; overflow-y: auto; font-size: 13px; display: flex; flex-direction: column; gap: 8px; }
+    .chat-input-area { border-top: 1px solid var(--border); padding: 10px; display: flex; gap: 5px; }
+    .chat-input { flex: 1; padding: 8px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg); color: var(--text-main); }
+    .msg-bot { align-self: flex-start; background: var(--border); padding: 8px 12px; border-radius: 10px 10px 10px 0; max-width: 80%; }
+    .msg-user { align-self: flex-end; background: var(--accent2); color: white; padding: 8px 12px; border-radius: 10px 10px 0 10px; max-width: 80%; }
+
+
+    /* ---------- REDESIGNED LOGIN MODAL (GOTHIC/GRUNGE/COQUETTE) ---------- */
+    /* Made it bigger (500px), double bordered, and themed */
+    .login-modal { 
+        text-align:center; 
+        max-width:500px !important; 
+        border: 4px double var(--accent1) !important;
+        background: radial-gradient(circle, var(--card-bg) 60%, #000 100%);
+        padding: 40px !important;
+        box-shadow: 0 0 40px rgba(255, 59, 122, 0.3) !important;
+        position: relative;
+    }
+    .login-modal::before {
+        content: "🎀"; 
+        position: absolute; top: -15px; left: 50%; transform: translateX(-50%); 
+        font-size: 30px; background: var(--bg); padding: 0 10px;
+    }
+    .login-input {
+        width:100%; padding:15px; margin-bottom:15px; 
+        background:#0a0a0a; border:1px solid #333; color:#fff;
+        border-radius: 4px; font-family: 'Inter', sans-serif;
+    }
+    .login-input:focus { outline: 2px solid var(--accent2); border-color: var(--accent2); }
+
+    /* ---------- Footer ---------- */
+    .site-footer {
+        background: #000;
+        border-top: 1px solid var(--border);
+        padding: 40px 20px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 14px;
+        margin-top: 50px;
+    }
+    .footer-content { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 15px; }
+    .footer-logo { font-family: var(--gothic); font-size: 28px; color: var(--accent1); }
+
+    /* Responsive */
+    @media(max-width:720px){
+      .site-title{font-size:20px}
+      .cat-card{width:100px;height:50px}
+      .cat-card .label{font-size:0.8rem; padding:5px}
+      .cart-drawer{width:100%}
+      .printer-slot{width:300px}
+      .receipt-paper{width:280px}
+      .printer-container{width:300px}
+      .hero-slider{height:40vh}
+      .hero-slider h2 { font-size: 32px; }
+      .hero-desc { font-size: 0.9rem; }
+      .login-modal { max-width: 90% !important; }
+      .chat-box { width: 90%; right: 5%; bottom: 85px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;background:url('https://cdn.pixabay.com/photo/2016/09/27/22/01/texture-1699042_1280.jpg');opacity:0.04;z-index:1;mix-blend-mode:overlay"></div>
+
+  <header class="site-top">
+    <div class="brand-wrap">
+      <div style="font-family:var(--gothic); font-size:24px; color:var(--accent1)">☠</div>
+      <div class="site-title">DOLLHAUS 199X</div>
+      <div class="nav-actions">
+        <button class="icon-btn" onclick="document.getElementById('aboutSection').scrollIntoView()" title="About The Coven">
+            📜
+        </button>
+        <button class="icon-btn" onclick="toggleTheme()" title="Toggle Night/Day">
+          <span id="themeIcon">☀</span>
+        </button>
+        <button class="btn" id="loginBtn" onclick="openLogin()">Login</button>
+        <span id="userDisplay" style="display:none; font-weight:bold; color:var(--accent3)"></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero-wrap">
+    <div id="heroSlider" class="hero-slider">
+      <div class="slide show" style="background-image:url('https://cdn.prod.website-files.com/67f65be7b5af2cf29f51f5a3/67fc26531e74cfaeef328ccf_C72FkjK_a3xiDaQPq9R-E_0f992ff4eceb40c09d6c052ea61e37a1.jpeg')">
+        <div class="overlay">
+            <div style="color:#fff">
+                <h2>Dollhaus 199X</h2>
+                <p class="hero-desc">Where coquette daydreams meet the grunge of the underground. Established in the chaos of 1999.</p>
+                <button class="cta" onclick="scrollToShop()">Enter Shop</button>
+            </div>
+        </div>
+      </div>
+      <div class="slide" style="background-image:url('https://i.pinimg.com/736x/58/1a/77/581a77efbdf8a09e5e31f28d0849099c.jpg')">
+        <div class="overlay">
+            <div style="color:#fff">
+                <h2>Velvet Corsets</h2>
+                <p class="hero-desc">Soft to the touch, hard on the attitude. Explore our midnight velvet collection.</p>
+                <button class="cta" onclick="scrollToShop()">Shop Tops</button>
+            </div>
+        </div>
+      </div>
+      <div class="slide" style="background-image:url('https://i.pinimg.com/736x/e5/6f/87/e56f875168090d2b553cb4c2078c9c85.jpg')">
+        <div class="overlay">
+            <div style="color:#fff">
+                <h2>Gothic Romance</h2>
+                <p class="hero-desc">Lace, mystery, and a little bit of darkness. For the love that never dies.</p>
+                <button class="cta" onclick="scrollToShop()">View Collection</button>
+            </div>
+        </div>
+      </div>
+      <div class="slide" style="background-image:url('https://www.shutterstock.com/image-vector/scary-sale-banner-halloween-season-260nw-2679090103.jpg')">
+        <div class="overlay">
+            <div style="color:#fff">
+                <h2>Neon Grime</h2>
+                <p class="hero-desc">Toxic colors for the digital age. Stand out in the smog.</p>
+                <button class="cta" onclick="scrollToShop()">New Arrivals</button>
+            </div>
+        </div>
+      </div>
+      <div class="slide" style="background-image:url('https://static.vecteezy.com/system/resources/previews/002/158/480/non_2x/illustrations-concept-halloween-sale-banner-design-template-free-vector.jpg')">
+        <div class="overlay">
+            <div style="color:#fff">
+                <h2>Alt Accessories</h2>
+                <p class="hero-desc">Chains, spikes, and skulls to complete your ritual.</p>
+                <button class="cta" onclick="scrollToShop()">Shop Now</button>
+            </div>
+        </div>
+      </div>
+      <div class="dots" id="heroDots"></div>
+      
+      <button onclick="changeSlide(-1)" style="position:absolute; top:50%; left:10px; background:rgba(0,0,0,0.5); color:#fff; border:none; padding:10px; cursor:pointer; z-index:10">◀</button>
+      <button onclick="changeSlide(1)" style="position:absolute; top:50%; right:10px; background:rgba(0,0,0,0.5); color:#fff; border:none; padding:10px; cursor:pointer; z-index:10">▶</button>
+    </div>
+  </div>
+
+  <section class="container shop-bio">
+    <h3>Welcome to the Dollhaus</h3>
+    <p>
+        Located in the heart of Davao City, Dollhaus 199X is the premiere destination for alternative fashion. 
+        We curate a chaotic blend of Y2K nostalgia, dark grunge aesthetics, and delicate coquette ribbons. 
+        Whether you are summoning spirits or going to brunch, we dress the misfits.
+    </p>
+  </section>
+
+  <div class="sticky-filter">
+    <div class="cat-row" id="categoryRow"></div>
+  </div>
+
+  <main class="container" style="padding-bottom:60px">
+    <div id="activePromos">
+        🔥 BUY 3 GET 30% OFF | BUY 5 GET FREEBIE | NEW ACC FREE SHIP 🔥
+    </div>
+    <div id="productsGrid" class="products-grid"></div>
+  </main>
+
+  <section class="container info-section" id="aboutSection">
+    <h3 style="font-family:var(--gothic); font-size:2.5rem; color:var(--accent3);">About the Coven</h3>
+    <div class="info-grid">
+      <div class="info-card">
+        <h4>Our Story</h4>
+        <p>Born in a basement in 1999, Dollhaus 199X started as a rebellion against fast fashion. We wanted clothes that told a story—one of darkness, romance, and digital chaos. We are now the leading alt-fashion hub in Mindanao.</p>
+      </div>
+      <div class="info-card">
+        <h4>The Vibe</h4>
+        <p>We believe in duality. You can be soft and sharp. You can wear pink lace with combat boots. Our aesthetic is a collision of "Gothic Lolita" and "Cyber Y2K". No rules, just outfits.</p>
+      </div>
+      <div class="info-card">
+        <h4>Sustainability</h4>
+        <p>We source unique vintage pieces and work with independent designers. We reject the "wear once and throw away" culture. Our clothes are meant to be worn until the end of the world.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container info-section" id="contactSection" style="border-top:none;">
+    <h3 style="font-family:var(--gothic); font-size:2.5rem; color:var(--accent2);">Contact the Void</h3>
+    <div class="info-grid">
+      <div class="info-card">
+        <h4>Location</h4>
+        <p>📍 Unit 666, The Underground Mall,<br>Davao City, Philippines.<br>(Beside the haunted arcade)</p>
+      </div>
+      <div class="info-card">
+        <h4>Customer Service</h4>
+        <p>Have an issue with your order? Our goblins are here to help.<br>📧 support@dollhaus199x.com<br>📞 (082) 222-DARK</p>
+      </div>
+      <div class="info-card">
+        <h4>Message Us</h4>
+        <p>Need a quick reply? Use our <strong>Chat Bot</strong> located at the bottom right of your screen. It never sleeps.</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="loginModal" class="modal">
+    <div class="box login-modal">
+       <h2 style="font-family:var(--gothic); font-size: 3rem; margin:0 0 10px 0; color:var(--text-main)">Sign In</h2>
+       <p style="font-family:'Courier Prime'; color:var(--muted); margin-bottom: 20px;">Enter the crypt, darling.</p>
+       
+       <div style="background:linear-gradient(90deg, var(--accent2), var(--accent1)); color:#fff; padding:12px; border-radius:4px; margin-bottom:25px; font-weight:bold; font-size:14px; border: 1px dashed #fff;">
+          ✨ JOIN THE COVEN = GET FREE SHIPPING ✨
+       </div>
+       
+       <input id="usernameInput" type="text" placeholder="Username or Codex" class="login-input">
+       <input type="password" placeholder="Password" class="login-input">
+       
+       <button class="btn" style="width:100%; padding: 15px; font-size:1.1rem; margin-top:10px" onclick="doLogin()">☠️ Login ☠️</button>
+       <div style="margin-top:15px; font-size:12px; color:var(--muted)">Don't have a soul yet? <u style="cursor:pointer">Register here</u></div>
+    </div>
+  </div>
+
+  <div id="quickViewModal" class="modal">
+    <div class="box">
+      <button onclick="document.getElementById('quickViewModal').style.display='none'" style="float:right;background:none;border:none;color:var(--muted);font-size:24px;cursor:pointer">✖</button>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;">
+        <img id="quickViewImg" src="" style="width:300px;height:400px;object-fit:cover;border-radius:8px">
+        <div style="flex:1;min-width:280px">
+          <h2 id="quickViewName" style="font-family:var(--gothic); font-size:2rem; margin-top:0"></h2>
+          <p id="quickViewDesc" style="color:var(--muted)"></p>
+          <p><span id="quickViewOriginal" class="line-through-gray"></span> <span id="quickViewPrice" class="product-price"></span></p>
+          
+          <div style="margin:20px 0;">
+             <label class="muted" style="display:block;margin-bottom:5px">Size</label>
+             <select id="quickViewSize" style="padding:8px; background:#000; color:#fff; border-radius:4px; border:1px solid #333; width:100px;">
+               <option value="">Select</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option>
+             </select>
+             <div id="sizeReminder" class="reminder-figure">👇 SELECT SIZE! ☠️</div>
+          </div>
+
+          <div style="margin:20px 0;">
+             <label class="muted" style="display:block;margin-bottom:5px">Color</label>
+             <div id="quickViewColors" class="color-opts"></div>
+             <div id="colorReminder" class="reminder-figure">👇 PICK A COLOR! ☠️</div>
+          </div>
+
+          <div style="display:flex; gap:10px; margin-top:20px;">
+              <button class="btn" style="flex:1" onclick="addToCartFromQuickView()">Add to Cart</button>
+              <button class="btn" style="flex:1; background:#fff; color:#000;" onclick="buyNowFromQuickView()">Buy Now</button>
+          </div>
+
+          <div style="margin-top:25px; border-top:1px dashed var(--muted); padding-top:15px;">
+            <h4 style="margin:0 0 10px 0">Product Ratings</h4>
+            <div class="review-filters">
+              <div class="filter-pill active" onclick="filterReviews('all', this)">All</div>
+              <div class="filter-pill" onclick="filterReviews('5', this)">5 Star (20)</div>
+              <div class="filter-pill" onclick="filterReviews('4', this)">4 Star (5)</div>
+              <div class="filter-pill" onclick="filterReviews('media', this)">With Media (12)</div>
+            </div>
+            <div id="productReviewsList" style="max-height:200px; overflow-y:auto; padding-right:5px">
+              </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="cart-toggle" onclick="toggleCart()">🛒 <span id="cartBadge" class="cart-badge">0</span></button>
+  <aside id="cartDrawer" class="cart-drawer">
+    <h3 style="font-family:var(--gothic); font-size:24px">Your Casket</h3>
+    <div id="cartItemsList" style="margin-top:20px"></div>
+    <div style="margin-top:20px;border-top:1px dashed var(--muted);padding-top:10px">
+      <div id="promoDisplay" style="color:var(--accent1); font-size:13px; margin-bottom:5px"></div>
+      <div style="display:flex;justify-content:space-between;font-weight:bold;margin-top:10px;font-size:1.2rem"><span>Total</span><span>₱<span id="cartTotal">0</span></span></div>
+      <button class="btn" style="width:100%; margin-top:15px" onclick="proceedToCheckout()">Checkout</button>
+    </div>
+  </aside>
+
+  <div id="checkoutModal" class="modal">
+    <div class="box" style="max-width:500px">
+      <button onclick="closeCheckout()" style="float:right;background:none;border:none;color:var(--muted);font-size:24px">✖</button>
+      <h2 style="font-family:var(--gothic)">Billing Crypt</h2>
+      <form id="checkoutForm" style="display:grid; gap:10px">
+        <input name="name" required placeholder="Full Name" style="padding:10px; background:var(--bg); border:1px solid var(--border); color:var(--text-main)">
+        <input name="address" required placeholder="Street Address" style="padding:10px; background:var(--bg); border:1px solid var(--border); color:var(--text-main)">
+        
+        <select id="locationSelect" name="location" required onchange="updateDeliveryEstimate()" style="padding:10px; background:var(--bg); border:1px solid var(--border); color:var(--text-main)">
+             <option value="">Select Region / Location</option>
+             <option value="Davao City">Davao City (Local)</option>
+             <option value="Mindanao">Mindanao Area</option>
+             <option value="Visayas">Visayas Region</option>
+             <option value="Metro Manila">Metro Manila</option>
+             <option value="Luzon">Luzon (Provincial)</option>
+        </select>
+
+        <div id="deliveryEstimation" style="background: rgba(255, 59, 122, 0.1); border: 1px dashed var(--accent1); padding: 10px; font-size: 13px; text-align: center; display: none;">
+             🚚 <strong>Estimated Delivery:</strong> <span id="estDateDisplay">...</span>
+        </div>
+
+        <select name="payment" required style="padding:10px; background:var(--bg); border:1px solid var(--border); color:var(--text-main)">
+           <option value="">Select Payment Method</option>
+           <option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
+           <option value="GCash">GCash (E-Wallet)</option>
+           <option value="Bank Transfer">Bank Transfer (BDO/BPI)</option>
+           <option value="Maya">Maya</option>
+        </select>
+
+        <textarea id="orderNote" placeholder="Message/Note for Request" style="padding:10px; background:var(--bg); border:1px solid var(--border); color:var(--text-main)"></textarea>
+        <div style="margin-top:10px; font-weight:bold; color:var(--accent1)" id="checkoutTotalDisplay">Total: ₱0</div>
+        <button type="submit" class="btn" style="margin-top:10px">Confirm Order</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="spinWheelModal" class="modal">
+    <div class="box" style="text-align:center; max-width:400px; background: radial-gradient(circle, #222, #000); border: 2px solid var(--accent3);">
+        <h2 style="font-family:var(--gothic); color:var(--accent3); margin-top:0;">Fate's Reward</h2>
+        <p style="font-size:12px; margin-bottom:20px; color:#ccc;">Spin for a voucher!</p>
+        
+        <div style="position:relative; width:300px; height:300px; margin:0 auto;">
+            <div class="wheel-arrow"></div>
+            <div id="mysticWheel" class="wheel-container"></div>
+        </div>
+
+        <button id="spinBtn" class="btn" style="margin-top:20px; width:100%; background: linear-gradient(90deg, var(--accent3), var(--accent2));" onclick="spinTheWheel()">✨ SPIN NOW ✨</button>
+        <button id="claimBtn" class="btn" style="display:none; margin-top:20px; width:100%; background: var(--accent1);" onclick="claimPrize()">Claim & Track Order</button>
+        <div id="prizeResult" style="margin-top:10px; font-weight:bold; color:var(--accent1); min-height:20px"></div>
+    </div>
+  </div>
+
+  <div id="orderStatusModal" class="modal">
+     <div class="box" style="max-width:500px">
+        <h2 style="font-family:var(--gothic); text-align:center;">Order Status</h2>
+        <p style="text-align:center; font-size:12px; color:var(--muted); margin-bottom:20px;">Tracking ID: #GOTH-666-999</p>
+
+        <div class="tracker-container">
+            <div class="track-line"></div>
+            <div id="trackProgress" class="track-progress"></div>
+            
+            <div class="track-step" id="step1" style="width:50%">
+                <div class="track-icon">📦</div>
+                <div class="track-label">Preparing</div>
+            </div>
+            <div class="track-step" id="step2" style="width:50%">
+                <div class="track-icon">🦇</div>
+                <div class="track-label">Shipped</div>
+            </div>
+            </div>
+        <div id="statusText" style="text-align:center; font-weight:bold; margin-top:20px; color:var(--accent1);"></div>
+        <div id="statusTimer" style="text-align:center; font-size:12px; margin-top:5px; color:#666;"></div>
+     </div>
+  </div>
+
+  <div id="receiptModal" class="modal">
+    <div style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none">
+      <div class="printer-slot"></div>
+      <div class="printer-container">
+        <div id="receiptContent" class="receipt-paper">
+          </div>
+      </div>
+      <div style="pointer-events:auto; margin-top:20px; z-index:20; display:flex; gap:10px">
+         <button class="btn" onclick="document.getElementById('receiptModal').style.display='none'">Close</button>
+         <button class="btn" onclick="window.print()" style="background:#333">Print</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-widget-btn" onclick="toggleChat()">💬</div>
+  <div id="chatBox" class="chat-box">
+    <div class="chat-header">
+        <span>GothBot 3000</span>
+        <button onclick="toggleChat()" style="background:none;border:none;color:white;cursor:pointer">✖</button>
+    </div>
+    <div id="chatMessages" class="chat-messages">
+        </div>
+    <div class="chat-input-area">
+        <input type="text" id="chatInput" class="chat-input" placeholder="Type a message..." onkeypress="handleChatKey(event)">
+        <button class="btn" onclick="sendChatMessage()">➤</button>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-content">
+        <div class="footer-logo">DOLLHAUS 199X</div>
+        <div>
+            EST 1999 • DAVAO CITY<br>
+            All Rights Reserved. 
+        </div>
+        <div style="display:flex; gap:15px; font-size:1.2rem">
+            <span style="cursor:pointer">📷</span>
+            <span style="cursor:pointer">📘</span>
+            <span style="cursor:pointer">🎵</span>
+        </div>
+        <div style="font-size:12px; color:#555">
+            Designed for the strange and unusual.
+        </div>
+    </div>
+  </footer>
+
+  <script>
+    // --- 1. FULL PRODUCT LIST (Added Shoes & Bags) ---
+    // Added 'colors' arrays to categories for selection
+    const SEED_PRODUCTS = [
+      // TOPS
+      {category:'tops', name:'Noir Velvet Corset',desc:'Gothic velvet corset top.',img:'https://i.pinimg.com/1200x/15/c5/14/15c514656cf0883935aae99911d9f7fe.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Scarlet Lace Corset',desc:'Deep red velvet.',img:'https://i.pinimg.com/736x/1e/4b/b3/1e4bb3d6ede11a5e9edbb8beccc2f69f.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Vintage Death Metal Tee',desc:'Grunge band vibe.',img:'https://i.pinimg.com/1200x/2d/c2/e4/2dc2e4d0977e664ea2d50906e8a0efaf.jpg',originalPrice:1000,price:499},
+      {category:'tops', name:'Royal Violet Corset',desc:'Classic black.',img:'https://i.pinimg.com/1200x/17/9e/b7/179eb760a3bea2e453d97727e02c1874.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Gothic Cross Baby Tee',desc:'Edgy graphic print.',img:'https://i.pinimg.com/736x/21/79/a9/2179a9cbe17d913cda2117c286712588.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Biker Crop Jacket',desc:'Classic biker.',img:'https://i.pinimg.com/736x/14/00/85/1400858334b68883080c3ac051b324a1.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Oversized Crop Hoodie',desc:'Oversized cropped hoodie.',img:'https://i.pinimg.com/1200x/88/97/8c/88978c4bce6182cc9a7f1292f94b0a5b.jpg',originalPrice:1000,price:499},
+      {category:'tops', name:'Sheer Mesh Top',desc:'Sheer layering piece.',img:'https://i.pinimg.com/736x/32/ac/f1/32acf1a075dcbbf7e570aa27e26e8eab.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Dark Art Hoodie',desc:'Dark artwork print.',img:'https://i.pinimg.com/736x/c8/cf/40/c8cf40fe0a5eb1fc41c8140fd2dadca4.jpg',originalPrice:1000,price:499},
+      {category:'tops', name:'Crimson Rebel Top',desc:'Blood-red cold shoulder tunic with a skull graphic.',img:'https://i.pinimg.com/1200x/af/49/b0/af49b0377824caa385310778ece65d26.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Skeletal Zip Hoodie',desc:'Alt print.',img:'https://i.pinimg.com/736x/70/99/da/7099da142458a0e6339649e382824cdf.jpg',originalPrice:1000,price:499},
+      {category:'tops', name:'Schoolgirl Blazer',desc:'Schoolgirl grunge.',img:'https://i.pinimg.com/736x/9e/4b/cd/9e4bcdd94755ad3be688ef770b762d3e.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Chaos Theory Top',desc:'Black cold-shoulder tee with distressed silver tribal print.',img:'https://i.pinimg.com/1200x/96/8b/91/968b91a00aaf2d3211bb714c6bdf8466.jpg',originalPrice:1000,price:499},
+      {category:'tops', name:'Grunge Flannel',desc:'Cozy grunge.',img:'https://i.pinimg.com/1200x/41/80/b8/4180b8e2bd65179a5204b258ef57141e.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Y2K Knit Cardigan',desc:'Y2K alt knit.',img:'https://i.pinimg.com/1200x/09/8a/3d/098a3d95e9b0326135a9a6b21f1f50e3.jpg',originalPrice:1000,price:499},
+      {category:'tops', name:'Vampire Mesh Dress',desc:'Layered red and black.',img:'https://i.pinimg.com/736x/16/4b/f0/164bf04f0bdd1201e719b7d7923016a0.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Coquette Lace Top',desc:'Soft dark coquette.',img:'https://i.pinimg.com/1200x/f1/57/24/f157247362b0de80484d95c5d4f1a435.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Velvet Zip Hoodie',desc:'Soft touch.',img:'https://i.pinimg.com/1200x/ac/a8/30/aca83049b10d551c2a82e28c222a3a30.jpg',originalPrice:1000,price:499},
+      {category:'tops', name:'Basic Alt Tank',desc:'Basic alt tank.',img:'https://i.pinimg.com/1200x/4f/26/8e/4f268e74e48b6dd7750cbdc78b82083c.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Destroyed Hoodie',desc:'Heavily distressed.',img:'https://i.pinimg.com/1200x/a0/d2/a3/a0d2a30bac2b6183de9012da131037f3.jpg',originalPrice:1000,price:499},
+      {category:'tops', name:'Matrix Coat',desc:'Matrix vibes.',img:'https://i.pinimg.com/736x/be/53/a7/be53a7a5794810a32d267b918f7d54e4.jpg',originalPrice:1000,price:499},
+      {category:'tops', name:'Mocha Plaid Velvet Cami',desc:'Sheer brown plaid cami with velvet ribbon bow and ruffled lace trim.',img:'https://i.pinimg.com/1200x/fc/d1/28/fcd128dcf82db99fa31b5cb9ba2a39a0.jpg',originalPrice:1000,price:499},
+      {category:'tops', name:'Midnight Pinstripe Dress',desc:'Deconstructed pinstripe cami dress with raw lace ruffles.',img:'https://i.pinimg.com/1200x/28/3a/46/283a46c0974135278f9f196fe0f89b6e.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Phantom Bride Skirt',desc:'Asymmetrical ivory ruffles mixed with silver metallic lace.',img:'https://i.pinimg.com/736x/9f/46/5a/9f465a7cf5e730f05743f07b9e6b1354.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Gothic Lolita',desc:'Purple Under Bust Boned Corset Waist Dresswith Detachable Straps.',img:'https://i.pinimg.com/1200x/41/df/6a/41df6a31ca7a4a2004ea5d17f10eecbb.jpg',originalPrice:1500,price:999},
+      
+      // BOTTOMS
+      {category:'bottoms', name:'Schoolgirl Plaid Skirt',desc:'Schoolgirl punk.',img:'https://i.pinimg.com/736x/1f/bf/d3/1fbfd3d83910f90e18acaddd4931a71a.jpg',originalPrice:1000,price:499},
+      {category:'bottoms', name:'High Shine Vinyl',desc:'High shine.',img:'https://i.pinimg.com/1200x/c4/ec/82/c4ec82649248439f742c08ce9ba6bea3.jpg',originalPrice:1000,price:799},
+      {category:'bottoms', name:'Distressed Denim',desc:'Distressed wash.',img:'https://i.pinimg.com/736x/f2/2f/5f/f22f5f823846aa19e696ec28aa504712.jpg',originalPrice:1999,price:999},
+      {category:'bottoms', name:'Fallen Angel Jeans',desc:'Baggy dark wash denim with rhinestone wing detailing.',img:'https://i.pinimg.com/736x/28/7a/9c/287a9c9d2aae357b872b94f9793f1445.jpg',originalPrice:1999,price:999},
+      {category:'bottoms', name:'Light Wash Ripped',desc:'Light wash.',img:'https://i.pinimg.com/1200x/71/59/aa/7159aa663a21b2b11fa23525c72b1c12.jpg',originalPrice:1000,price:599},
+      {category:'bottoms', name:'Grunge Shorts',desc:'Summer goth.',img:'https://i.pinimg.com/736x/fe/14/30/fe1430155be8cd789d475120f0c90c22.jpg',originalPrice:1000,price:599},
+      {category:'bottoms', name:'70s Dark Wave Pants',desc:'70s dark wave.',img:'https://i.pinimg.com/736x/16/99/40/169940b28e342917191bf5ba14b199bb.jpg',originalPrice:1000,price:599},
+      {category:'bottoms', name:'Classic Skater Skirt',desc:'Classic plaid.',img:'https://i.pinimg.com/1200x/6f/53/e4/6f53e4eda20a1db953866dfc6855e7eb.jpg',originalPrice:1000,price:499},
+      {category:'bottoms', name:'Gloomth & Grey Ruffled Set',desc:'A mock two-piece featuring a grey knit bodice, black lace ruffles, and ribbon corset detailing.',img:'https://i.pinimg.com/736x/86/eb/22/86eb2275e691b83ea6c6617a59d2a3e6.jpg',originalPrice:1000,price:599},
+      {category:'bottoms', name:'Holy War Jorts',desc:'Dark denim shorts with white gothic cross embroidery.',img:'https://i.pinimg.com/1200x/73/2d/21/732d21ae96b90327737c9fedba04b3ad.jpg',originalPrice:1000,price:499},
+      {category:'bottoms', name:'Otaku Lace Mini',desc:'Denim skirt featuring anime art, pink bows, and lace hem.',img:'https://i.pinimg.com/736x/67/2d/22/672d226b4c203e053df9736634a7219f.jpg',originalPrice:1000,price:499},
+      {category:'bottoms', name:'Forest Witch Maxi',desc:'Sage and cream lace layers with a rustic rope belt.',img:'https://i.pinimg.com/736x/60/b1/4f/60b14fa91f476d88f3115f5f3b7c5df5.jpg',originalPrice:1000,price:499},
+      {category:'bottoms', name:'Bondage Pants',desc:'Bondage straps.',img:'https://i.pinimg.com/736x/1d/32/d9/1d32d97dd9b0651e9d90177ed3bb08fd.jpg',originalPrice:1000,price:499},
+      
+      // ACCESSORIES
+      {category:'accessories', name:'Goth Earring Set',desc:'Crosses and skulls.',img:'https://i.pinimg.com/1200x/27/75/24/2775249a0f6a700cdae6086dbdc78656.jpg',originalPrice:1000,price:599},
+      {category:'accessories', name:'Skull Fishnets',desc:'Skull pattern.',img:'https://i.pinimg.com/736x/8f/c7/93/8fc793625327fcf74b674b2efa558119.jpg',originalPrice:1000,price:499},
+      {category:'accessories', name:'Triple Chain Belt',desc:'Triple layer.',img:'https://i.pinimg.com/1200x/b3/26/62/b3266231250087bf2ccdca355b8cb1a2.jpg',originalPrice:1000,price:599},
+      {category:'accessories', name:'Fingerless Gloves',desc:'Fingerless.',img:'https://i.pinimg.com/736x/16/6b/15/166b159541eacd27ceedb168598a9ef6.jpg',originalPrice:1000,price:599},
+      {category:'accessories', name:'Spike Studs',desc:'Silver spikes.',img:'https://i.pinimg.com/736x/70/de/22/70de228770d0fad86a4b67dcc803e5e6.jpg',originalPrice:1000,price:599},
+      {category:'accessories', name:'Belt Skirt Acc',desc:'Mini belt skirt.',img:'https://i.pinimg.com/1200x/d5/d3/b0/d5d3b078923f3f12f0b68a94946d4bad.jpg',originalPrice:1000,price:499},
+      {category:'accessories', name:'Witchy Sun Hat',desc:'Wide brim witchy.',img:'https://i.pinimg.com/1200x/1e/63/b5/1e63b55ac0a7d0d794b960cfd33751d5.jpg',originalPrice:1000,price:599},
+      {category:'accessories', name:'Silver Chain Set',desc:'Silver chains.',img:'https://i.pinimg.com/736x/2d/5c/f6/2d5cf61571ead70d57ffabeb642df4e9.jpg',originalPrice:1000,price:499},
+      {category:'accessories', name:'Grime Cadet Cap',desc:'Tan distressed cap with a studded cross patch.',img:'https://i.pinimg.com/736x/3a/b6/52/3ab652526ea1d59ea3151cd8e9f12da9.jpg',originalPrice:1000,price:599},
+      {category:'accessories', name:'Skull Stack Bangles',desc:'Gunmetal bangle set detailed with skulls and rhinestones.',img:'https://i.pinimg.com/736x/15/a3/08/15a308936b3508c96e998072eee52eb5.jpg',originalPrice:1000,price:599},
+      {category:'accessories', name:'Riot Grommet Belt',desc:'Black belt with double silver eyelet rows.',img:'https://i.pinimg.com/736x/5b/2c/d9/5b2cd9a542c6bf04a19f4e6e453575e2.jpg',originalPrice:1000,price:499},
+      {category:'accessories', name:'Bling Cross Shades',desc:'Oversized black sunglasses with rhinestone crosses.',img:'https://i.pinimg.com/1200x/0a/6d/39/0a6d39ba17df01c61caac7d5570e8431.jpg',originalPrice:1000,price:499},
+      {category:'accessories', name:'Bat Wing Frames',desc:'Black cat-eye glasses with dramatic wing temples.',img:'https://i.pinimg.com/1200x/e9/19/fa/e919fa38c562936cf2790058b0f74f54.jpg',originalPrice:1000,price:599},
+      {category:'accessories', name:'Chaos Biker Cap',desc:'Faux leather hat with studs, leopard visor, and chain charm.',img:'https://i.pinimg.com/1200x/db/ac/d7/dbacd7293a273690aadfd05ce260ecd4.jpg',originalPrice:1000,price:499},
+      {category:'accessories', name:'Kitten Star Beanie',desc:'Striped army green and black crochet ear beanie.',img:'https://i.pinimg.com/736x/06/80/02/06800205321187b08d8598a628caf897.jpg',originalPrice:1000,price:499},
+
+      // SHOES
+      {category:'shoes', name:'Demonia Swings', desc:'Classic goth platform boots.', img:'https://i.pinimg.com/736x/04/2f/1d/042f1d018232968b0f015fc515ea0fc9.jpg', originalPrice:6000, price:4599},
+      {category:'shoes', name:'Coquette Mary Janes', desc:'Chunky heart buckle shoes.', img:'https://i.pinimg.com/736x/e4/0f/7b/e40f7bea108b2ab69c0f0826273f2a14.jpg', originalPrice:2500, price:1899},
+      {category:'shoes', name:'Bat Wing Boots', desc:'Lace up boots with wings.', img:'https://i.pinimg.com/736x/f0/81/00/f08100f0201d0c6fd0c23ac0145103a5.jpg', originalPrice:3000, price:2200},
+      {category:'shoes', name:'Military Lace-Ups', desc:'Combat essentials.', img:'https://i.pinimg.com/736x/fb/19/b3/fb19b3f1848273becbca476d70e6f93d.jpg', originalPrice:1000, price:899},
+      {category:'shoes', name:'Knee High Platforms', desc:'Glossy finish boots.', img:'https://i.pinimg.com/1200x/85/d0/75/85d075beb000ba531a915226e755c7c1.jpg', originalPrice:2000, price:1599},
+      {category:'shoes', name:'Daily Combat Boots', desc:'Everyday grunge.', img:'https://i.pinimg.com/736x/ad/75/48/ad7548be35425bd086f6940fdaae99cf.jpg', originalPrice:1200, price:999},
+      {category:'shoes', name:'Platform Trainers', desc:'Y2K chunky sneakers.', img:'https://i.pinimg.com/1200x/8c/e3/9a/8ce39ac155b0a3c476f6675a68d126a9.jpg', originalPrice:1500, price:1199},
+      {category:'shoes', name:'Philipp Plein', desc:'Black Wedge Sneakers.', img:'https://i.pinimg.com/1200x/d4/5d/2d/d45d2d75c6eb6e85f910dd6606f958da.jpg', originalPrice:1800, price:1299},
+      {category:'shoes', name:'Faux Fur Boots', desc:'Low Wild Instincts.', img:'https://i.pinimg.com/736x/df/49/71/df4971fab0662280639f372f5e9b1d75.jpg', originalPrice:2200, price:1699},
+      {category:'shoes', name:'Couqutte Boots', desc:'Pink platforms.', img:'https://i.pinimg.com/736x/71/27/77/712777a5ebe42be48327ada4161ee916.jpg', originalPrice:2500, price:1999},
+
+      // BAGS
+      {category:'bags', name:'Snake Crossbody Bag', desc:'Vintage Y2K Ed Hardy.', img:'https://i.pinimg.com/1200x/3d/c8/b5/3dc8b557aaebc1faedf389f3b2649911.jpg', originalPrice:1500, price:999},
+      {category:'bags', name:'Bat Wing Purse', desc:'Small crossbody bag.', img:'https://i.pinimg.com/1200x/a6/44/f3/a644f356efba25d8c16a0fa695fb1541.jpg', originalPrice:1200, price:799},
+      {category:'bags', name:'Mocha Heartbeat Messenger', desc:'Cream heart-print satchel with a chocolate bow and star photo window.', img:'https://i.pinimg.com/1200x/46/86/b4/4686b4f1399c4923dbcc52cb40a44c5c.jpg', originalPrice:1400, price:899},
+      {category:'bags', name:'Plushie Backpack', desc:'Kuromi style plush bag.', img:'https://i.pinimg.com/736x/ce/54/6f/ce546f268001049aa376187f4d23a652.jpg', originalPrice:1000, price:699},
+      {category:'bags', name:'Canvas Goth Tote', desc:'Skeleton print tote.', img:'https://i.pinimg.com/736x/06/c2/3f/06c23f370209e589b05ba5f3baeaaeab.jpg', originalPrice:500, price:299},
+      {category:'bags', name:'HICARRY Bow Purse Shoulder Bag', desc:'Small Coquette Crossbody Bags Y2k Aesthetic Faux Leather Underarm Handbag Satchel.', img:'https://i.pinimg.com/1200x/a7/c5/3a/a7c53a9b02a158176e75695a21602a4c.jpg', originalPrice:1000, price:799},
+      {category:'bags', name:'Chain Harness Bag', desc:'Industrial style.', img:'https://i.pinimg.com/1200x/10/8a/f5/108af5302e3acac69cec489ada4b6a29.jpg', originalPrice:1600, price:1199},
+      {category:'bags', name:'Lace Trim Handbag', desc:'Victorian goth vibes.', img:'https://i.pinimg.com/1200x/b0/b6/a6/b0b6a6007edebc2456437bb689b880fa.jpg', originalPrice:1100, price:750},
+      {category:'bags', name:'Midnight Rodeo Cross Bag', desc:'Western goth purse with rhinestone cross and silver studs.', img:'https://i.pinimg.com/736x/14/1e/61/141e61d0a9ccb6a71e972d872916a7e9.jpg', originalPrice:1800, price:1399},
+      {category:'bags', name:'Book Messenger', desc:'Dark academia satchel.', img:'https://i.pinimg.com/1200x/9c/14/48/9c1448c5c3a59db3672451eb411530c0.jpg', originalPrice:1800, price:1399},
+      {category:'bags', name:'Skull Bag', desc:'Hard shell skull clutch.', img:'https://i.pinimg.com/736x/38/bb/78/38bb784d7cf00ed4cf23536f73a346d4.jpg', originalPrice:1300, price:850}
+    ];
+
+    // Helper: Assign default color options based on category
+    SEED_PRODUCTS.forEach(p => {
+        if(p.category === 'tops') p.colors = ['#000000', '#880000', '#ffc0cb', '#ffffff'];
+        else if(p.category === 'bottoms') p.colors = ['#000000', '#1a1a1a', '#301934', '#555555'];
+        else if(p.category === 'shoes') p.colors = ['#000000', '#ffffff'];
+        else if(p.category === 'bags') p.colors = ['#000000', '#ff3b7a'];
+        else p.colors = ['#000000']; // Accessories
+    });
+
+    // --- 2. FAKE REVIEWS GENERATOR ---
+    const FAKE_USERS = ["GothBabe99","VampKitten","DarkSoul","LunaX","RavenQueen","SpookyBitch","Y2K_Doll","CemeteryGirl","HexGirlfriend","WitchyVibes","BloodMoon","BatWing","CorpseBride","VelvetSky","PunkPrincess"];
+    const FAKE_TEXTS = [
+      "Obsessed with this! Fits perfectly.", 
+      "The quality is amazing for the price.", 
+      "Super cute, giving total coquette goth vibes.", 
+      "Took a while to arrive but worth it.", 
+      "Material is soft, love the design.",
+      "Looks exactly like the photo!",
+      "A bit small, size up bestie.",
+      "Literally my new favorite item.",
+      "Slayed. Will buy again.",
+      "Perfect for the concert."
+    ];
+    const AVATARS = [
+      "https://i.pinimg.com/1200x/f9/cb/a9/f9cba9b00d5136c135f0c7e2487531da.jpg",
+      "https://i.pinimg.com/736x/31/b5/53/31b553b93883d832d26b0612238d3fef.jpg",
+      "https://i.pinimg.com/736x/38/7a/ea/387aea9dc7b842d5e4a7ce9cc1cc4b24.jpg",
+      "https://i.pinimg.com/736x/d7/be/21/d7be2147717ba9e546f87090ffa2d9d8.jpg"
+    ];
+    const REVIEW_MEDIA = [
+      "https://i.pinimg.com/1200x/77/aa/24/77aa240784f10a58df3d122ec2bfbcdf.jpg",
+      "https://i.pinimg.com/1200x/d5/9f/48/d59f48b8792b26cce15ef3ae79190518.jpg",
+      "https://i.pinimg.com/736x/44/0a/a7/440aa7a70b03a24b618492e2e516d04c.jpg"
+    ];
+
+    let ALL_REVIEWS = [];
+    
+    // Generate 30 Random Reviews
+    for(let i=0; i<30; i++){
+      let hasMedia = Math.random() > 0.6; // 40% chance of media
+      ALL_REVIEWS.push({
+        id: i,
+        productId: Math.floor(Math.random() * SEED_PRODUCTS.length),
+        user: FAKE_USERS[Math.floor(Math.random() * FAKE_USERS.length)],
+        avatar: AVATARS[Math.floor(Math.random() * AVATARS.length)],
+        rating: Math.random() > 0.2 ? 5 : 4,
+        text: FAKE_TEXTS[Math.floor(Math.random() * FAKE_TEXTS.length)],
+        media: hasMedia ? REVIEW_MEDIA[Math.floor(Math.random() * REVIEW_MEDIA.length)] : null,
+        date: '2025-11-' + (10 + Math.floor(Math.random()*15))
+      });
+    }
+
+    // --- State ---
+    let cart = [];
+    let currentProductIdx = 0;
+    let currentUser = null;
+    let estimatedDeliveryDate = "";
+    let lastOrderDetails = {};
+    let selectedColor = null; // Track selected color
+
+    // --- Init ---
+    function init(){
+      const grid = document.getElementById('productsGrid');
+      const cats = document.getElementById('categoryRow');
+      
+      // Render Categories (Added bags and shoes)
+      ['tops','bottoms','accessories','bags','shoes'].forEach(c=>{
+        let el = document.createElement('div');
+        el.className = 'cat-card';
+        // Just use random image from list for bg, fallback if empty category (shouldn't happen)
+        let found = SEED_PRODUCTS.find(p=>p.category==c);
+        let bg = found ? found.img : SEED_PRODUCTS[0].img;
+        
+        el.innerHTML = `<div class="bg" style="background-image:url('${bg}')"></div><div class="label">☠ ${c.toUpperCase()}</div>`;
+        el.onclick = ()=>filterCategory(c, el);
+        cats.appendChild(el);
+      });
+      
+      // Add "All" Category
+      let allCat = document.createElement('div');
+      allCat.className = 'cat-card cat-active';
+      allCat.innerHTML = `<div class="bg" style="background-image:url('${SEED_PRODUCTS[0].img}')"></div><div class="label">☠ VIEW ALL</div>`;
+      allCat.onclick = ()=>filterCategory('all', allCat);
+      cats.prepend(allCat);
+
+      renderProducts('all');
+      
+      // Hero Auto Scroll
+      let slideIdx = 0;
+      const slides = document.querySelectorAll('.slide');
+      
+      window.changeSlide = (n) => {
+        slides.forEach(s=>s.classList.remove('show'));
+        slideIdx = (slideIdx + n + slides.length) % slides.length;
+        slides[slideIdx].classList.add('show');
+      }
+      
+      setInterval(()=>{
+        changeSlide(1);
+      }, 5000);
+
+      // Initialize Bot Welcome
+      setTimeout(() => {
+        addBotMessage("Welcome to the Dollhaus! ☠️ How can I help you today? (Try asking about: 'shipping', 'location', 'size', 'returns')");
+      }, 1000);
+    }
+
+    // --- Functional Banner Button Scroll ---
+    function scrollToShop() {
+        document.getElementById('productsGrid').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderProducts(cat){
+      const grid = document.getElementById('productsGrid');
+      grid.innerHTML = '';
+      SEED_PRODUCTS.forEach((p,i)=>{
+        if(cat!=='all' && p.category!==cat) return;
+        let card = document.createElement('article');
+        card.className = 'product-card';
+        // ADDED onclick to the whole card to open Quick View
+        card.onclick = (e) => {
+             // If user clicked a button inside, don't double trigger, though buttons have stopPropagation usually.
+             // But here we want any click to open view if it's not a button handling itself.
+             if(e.target.tagName !== 'BUTTON') openQuickView(i);
+        };
+        card.innerHTML = `
+          <img src="${p.img}">
+          <div style="padding-top:10px">
+            <div class="product-title">${p.name}</div>
+            <div class="product-price">₱${p.price} <span class="line-through-gray">₱${p.originalPrice}</span></div>
+            
+            <div class="card-actions">
+                <button class="btn-sm btn-cart-card" onclick="event.stopPropagation(); openQuickView(${i})">Add to Cart</button>
+                <button class="btn-sm btn-buy-card" onclick="event.stopPropagation(); openQuickView(${i})">Buy Now</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filterCategory(cat, el){
+      document.querySelectorAll('.cat-card').forEach(c=>c.classList.remove('cat-active'));
+      el.classList.add('cat-active');
+      renderProducts(cat);
+    }
+
+    // --- Login ---
+    function openLogin(){ document.getElementById('loginModal').style.display='flex'; }
+    function doLogin(){
+      const user = document.getElementById('usernameInput').value || 'Guest';
+      document.getElementById('loginModal').style.display='none';
+      document.getElementById('loginBtn').style.display='none';
+      const d = document.getElementById('userDisplay');
+      d.innerText = `Hi, ${user}`;
+      d.style.display='inline';
+      currentUser = user;
+    }
+
+    // --- Quick View & Reviews ---
+    function openQuickView(idx){
+      currentProductIdx = idx;
+      let p = SEED_PRODUCTS[idx];
+      document.getElementById('quickViewImg').src = p.img;
+      document.getElementById('quickViewName').innerText = p.name;
+      document.getElementById('quickViewDesc').innerText = p.desc;
+      document.getElementById('quickViewOriginal').innerText = '₱'+p.originalPrice;
+      document.getElementById('quickViewPrice').innerText = '₱'+p.price;
+      
+      // Reset Selections
+      document.getElementById('quickViewSize').value = "";
+      selectedColor = null;
+      document.getElementById('sizeReminder').style.display = 'none';
+      document.getElementById('colorReminder').style.display = 'none';
+
+      // Render Colors
+      const colorContainer = document.getElementById('quickViewColors');
+      colorContainer.innerHTML = '';
+      if(p.colors){
+          p.colors.forEach(c => {
+             let swatch = document.createElement('div');
+             swatch.className = 'color-swatch';
+             swatch.style.background = c;
+             swatch.onclick = () => {
+                 document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+                 swatch.classList.add('selected');
+                 selectedColor = c;
+                 document.getElementById('colorReminder').style.display = 'none'; // Hide error on select
+             }
+             colorContainer.appendChild(swatch);
+          });
+      }
+
+      document.getElementById('quickViewModal').style.display = 'flex';
+      filterReviews('all', document.querySelector('.filter-pill')); // Default show all
+    }
+
+    function filterReviews(type, btn){
+      document.querySelectorAll('.filter-pill').forEach(b=>b.classList.remove('active'));
+      if(btn) btn.classList.add('active');
+
+      const list = document.getElementById('productReviewsList');
+      list.innerHTML = '';
+
+      // Filter Logic: Show reviews for THIS product OR generic ones if none exist (to fake popularity)
+      let relevant = ALL_REVIEWS.filter(r => r.productId === currentProductIdx);
+      if(relevant.length < 2) {
+          // Add some randoms if empty to make it look active
+          relevant = ALL_REVIEWS.filter(() => Math.random() > 0.85); 
+      }
+      
+      if(type === '5') relevant = relevant.filter(r => r.rating === 5);
+      if(type === 'media') relevant = relevant.filter(r => r.media !== null);
+
+      if(relevant.length === 0) {
+        list.innerHTML = '<div style="padding:10px; color:var(--muted)">No reviews matching filters.</div>';
+        return;
+      }
+
+      relevant.forEach(r => {
+        let stars = '★'.repeat(r.rating);
+        let mediaHtml = r.media ? `<div class="r-media"><img src="${r.media}"></div>` : '';
+        let item = document.createElement('div');
+        item.className = 'review-item';
+        item.innerHTML = `
+          <img src="${r.avatar}" class="r-avatar">
+          <div class="r-content">
+            <div class="r-name">${r.user}</div>
+            <div class="r-stars">${stars}</div>
+            <div class="r-text">${r.text}</div>
+            ${mediaHtml}
+            <div style="font-size:11px; color:var(--muted); margin-top:4px">${r.date}</div>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    // --- HELPER: Validate Options (Size/Color) ---
+    function validateOptions() {
+        let p = SEED_PRODUCTS[currentProductIdx];
+        let sizeVal = document.getElementById('quickViewSize').value;
+        let valid = true;
+
+        // Reset Reminders
+        document.getElementById('sizeReminder').style.display = 'none';
+        document.getElementById('colorReminder').style.display = 'none';
+
+        // Check Size (if not accessories)
+        if(p.category !== 'accessories' && p.category !== 'bags' && !sizeVal) {
+             let el = document.getElementById('sizeReminder');
+             el.style.display = 'flex';
+             // re-trigger animation
+             el.style.animation = 'none';
+             el.offsetHeight; /* trigger reflow */
+             el.style.animation = null; 
+             valid = false;
+        }
+
+        // Check Color
+        if(!selectedColor) {
+             let el = document.getElementById('colorReminder');
+             el.style.display = 'flex';
+             el.style.animation = 'none';
+             el.offsetHeight; 
+             el.style.animation = null;
+             valid = false;
+        }
+
+        return valid ? { size: sizeVal, color: selectedColor } : null;
+    }
+
+    // --- Cart & Checkout ---
+    function addToCartFromQuickView(){
+      const opts = validateOptions();
+      if(!opts) return; // Validation failed, figure shown
+
+      let p = SEED_PRODUCTS[currentProductIdx];
+      
+      cart.push({...p, size: opts.size, color: opts.color});
+      updateCart();
+      document.getElementById('quickViewModal').style.display='none';
+      document.getElementById('cartDrawer').classList.add('open');
+    }
+
+    function buyNowFromQuickView(){
+      const opts = validateOptions();
+      if(!opts) return;
+
+      let p = SEED_PRODUCTS[currentProductIdx];
+      cart.push({...p, size: opts.size, color: opts.color});
+      updateCart();
+      document.getElementById('quickViewModal').style.display='none';
+      proceedToCheckout(); // Open checkout directly
+    }
+
+    function toggleCart(){ document.getElementById('cartDrawer').classList.toggle('open'); }
+
+    function updateCart(){
+      const list = document.getElementById('cartItemsList');
+      list.innerHTML = '';
+      let total = 0;
+      cart.forEach((c,i)=>{
+        total += c.price;
+        let colorDot = `<span style="display:inline-block;width:10px;height:10px;background:${c.color};border-radius:50%;border:1px solid #fff;"></span>`;
+        let d = document.createElement('div');
+        d.style.marginBottom='10px';
+        d.innerHTML = `<div style="display:flex;justify-content:space-between"><b>${c.name} (${c.size||'.'}) ${colorDot}</b> <span>₱${c.price}</span></div>`;
+        list.appendChild(d);
+      });
+      
+      let promos = [];
+      let finalTotal = total;
+      
+      // Promo 1: Buy 3 get 30%
+      if(cart.length >= 3) {
+        let discount = Math.floor(total * 0.30);
+        finalTotal -= discount;
+        promos.push(`30% OFF (-₱${discount})`);
+      }
+      
+      // Promo 2: Buy 5 get Freebie
+      if(cart.length >= 5){
+        promos.push("FREE MYSTERY GIFT ADDED");
+      }
+
+      // Promo 3: New Account Free Shipping (Simulated)
+      if(!currentUser){
+          promos.push("NEW ACC: FREE SHIPPING");
+      }
+
+      document.getElementById('promoDisplay').innerText = promos.join(' | ');
+      document.getElementById('cartBadge').innerText = cart.length;
+      document.getElementById('cartTotal').innerText = finalTotal;
+      document.getElementById('checkoutTotalDisplay').innerText = "Total: ₱" + finalTotal;
+    }
+
+    function proceedToCheckout(){
+      if(cart.length === 0) return alert('Cart Empty');
+      document.getElementById('cartDrawer').classList.remove('open');
+      document.getElementById('checkoutModal').style.display='flex';
+    }
+
+    function closeCheckout(){ document.getElementById('checkoutModal').style.display='none'; }
+
+    // --- DATE ESTIMATION LOGIC (Shopee Style) ---
+    function updateDeliveryEstimate() {
+        const loc = document.getElementById('locationSelect').value;
+        const display = document.getElementById('deliveryEstimation');
+        const dateSpan = document.getElementById('estDateDisplay');
+        
+        if(!loc) {
+            display.style.display = 'none';
+            estimatedDeliveryDate = "";
+            return;
+        }
+
+        let minDays = 0, maxDays = 0;
+
+        // Simple logic mimicking standard PH shipping times
+        if(loc === "Davao City") { minDays = 1; maxDays = 3; }
+        else if(loc === "Mindanao") { minDays = 3; maxDays = 5; }
+        else if(loc === "Visayas") { minDays = 5; maxDays = 7; }
+        else if(loc === "Metro Manila") { minDays = 5; maxDays = 8; }
+        else if(loc === "Luzon") { minDays = 7; maxDays = 12; }
+
+        // Calculate actual Dates
+        const today = new Date();
+        const minDate = new Date(today); minDate.setDate(today.getDate() + minDays);
+        const maxDate = new Date(today); maxDate.setDate(today.getDate() + maxDays);
+
+        const options = { month: 'short', day: 'numeric' };
+        estimatedDeliveryDate = `${minDate.toLocaleDateString('en-US', options)} - ${maxDate.toLocaleDateString('en-US', options)}`;
+        
+        dateSpan.innerText = estimatedDeliveryDate;
+        display.style.display = 'block';
+    }
+
+
+    // --- Form Handling & New Post-Order Flow ---
+    document.getElementById('checkoutForm').addEventListener('submit', function(e){
+      e.preventDefault(); 
+      const form = e.target;
+      
+      // Save details for receipt later
+      lastOrderDetails = {
+          name: form.name.value,
+          address: form.address.value,
+          payment: form.payment.value,
+          location: form.location.value,
+          note: document.getElementById('orderNote').value,
+          total: document.getElementById('cartTotal').innerText,
+          items: [...cart]
+      };
+
+      closeCheckout();
+      
+      // STEP 1: OPEN WHEEL MODAL instead of receipt immediately
+      resetWheel();
+      document.getElementById('spinWheelModal').style.display='flex';
+    });
+    
+    // --- SPIN WHEEL LOGIC ---
+    function resetWheel() {
+        document.getElementById('mysticWheel').style.transform = 'rotate(0deg)';
+        document.getElementById('prizeResult').innerText = '';
+        document.getElementById('spinBtn').style.display = 'block';
+        document.getElementById('claimBtn').style.display = 'none';
+    }
+    
+    function spinTheWheel() {
+        const wheel = document.getElementById('mysticWheel');
+        // Random spin between 360*5 (5 spins) and 360*10
+        const randDeg = Math.floor(2000 + Math.random() * 2000); 
+        wheel.style.transform = `rotate(${randDeg}deg)`;
+        
+        // 10 Choices Mapping
+        const prizes = [
+            "10% DISCOUNT", "MYSTERY GIFT", "FREE SHIPPING", "5% DISCOUNT", "20% DISCOUNT",
+            "STICKER PACK", "₱50 OFF", "NO LUCK", "BOGO 50%", "FREE ACCESSORY"
+        ];
+        
+        setTimeout(() => {
+            const finalP = prizes[Math.floor(Math.random() * prizes.length)];
+            document.getElementById('prizeResult').innerText = "YOU WON: " + finalP;
+            document.getElementById('spinBtn').style.display = 'none';
+            document.getElementById('claimBtn').style.display = 'block';
+            
+            fireConfetti(); // FIRE THE PARTY CUPS
+            
+        }, 4000); // 4s animation
+    }
+    
+    // --- THEMED CONFETTI (PARTY CUPS) ---
+    function fireConfetti() {
+        const colors = ['#ff3b7a', '#9b37ff', '#00f7ff', '#ffffff'];
+        const shapes = ['🥤', '🎉', '🎀', '☠️', '✨']; // Party cup, popper, ribbon, skull, sparkle
+        
+        for(let i=0; i<50; i++) {
+            const el = document.createElement('div');
+            el.innerText = shapes[Math.floor(Math.random() * shapes.length)];
+            el.className = 'confetti-piece';
+            el.style.left = Math.random() * 100 + 'vw';
+            el.style.color = colors[Math.floor(Math.random() * colors.length)];
+            el.style.animationDuration = (2 + Math.random() * 3) + 's';
+            el.style.fontSize = (15 + Math.random() * 20) + 'px';
+            document.body.appendChild(el);
+            
+            // Remove after animation
+            setTimeout(() => { el.remove(); }, 5000);
+        }
+    }
+
+    function claimPrize() {
+        document.getElementById('spinWheelModal').style.display='none';
+        // STEP 2: SHOW ORDER STATUS TRACKER
+        showOrderStatus();
+    }
+    
+    // --- ORDER TRACKER LOGIC (REMOVED RECEIVING STEP) ---
+    function showOrderStatus() {
+        const m = document.getElementById('orderStatusModal');
+        const bar = document.getElementById('trackProgress');
+        const txt = document.getElementById('statusText');
+        const timer = document.getElementById('statusTimer');
+        const steps = [document.getElementById('step1'), document.getElementById('step2')];
+        
+        // Reset
+        steps.forEach(s => s.classList.remove('active'));
+        bar.style.width = '0%';
+        txt.innerText = '';
+        timer.innerText = '';
+        m.style.display = 'flex';
+        
+        // Sequence
+        // 1. Preparing (0s - 5s)
+        steps[0].classList.add('active');
+        bar.style.width = '20%';
+        txt.innerText = "Order Placed. Preparing your items...";
+        
+        let timeLeft = 30; // Shorter countdown
+        const interval = setInterval(() => {
+            if(timeLeft > 0) {
+                timer.innerText = `Processing... ${timeLeft}s`;
+                timeLeft--;
+            } else {
+                clearInterval(interval);
+                timer.innerText = "Dispatched.";
+            }
+        }, 1000);
+
+        // 2. Packing & Handover (After 5s)
+        setTimeout(() => {
+             bar.style.width = '50%';
+             txt.innerText = "Goblins are packing your order in the dungeon...";
+        }, 5000);
+
+        // 3. Shipping Out (After 15s) -> FINAL STEP
+        setTimeout(() => {
+             steps[1].classList.add('active');
+             bar.style.width = '100%';
+             txt.innerText = "The ritual is complete. Your dark artifacts are en route. Await their arrival in the shadows...";
+             
+             // Stop the timer visual
+             clearInterval(interval);
+             timer.innerText = "EN ROUTE";
+
+             // Final Step: Print Receipt after small delay
+             setTimeout(() => {
+                m.style.display = 'none';
+                printReceipt();
+             }, 4000); // Give them time to read the message
+             
+        }, 15000);
+    }
+
+    function printReceipt() {
+      // Build Receipt HTML
+      let itemsHtml = lastOrderDetails.items.map(c => `
+        <div class="r-row">
+          <span>${c.name} (${c.size||'.'}) <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c.color}"></span></span>
+          <span>${c.price}</span>
+        </div>
+      `).join('');
+
+      const receiptHTML = `
+        <div class="r-header">
+           <span class="r-logo">
+             🎀 <span class="r-skull">☠</span> 🎀
+           </span>
+           <div style="font-family:var(--gothic); font-size:22px; margin-top:5px">DOLLHAUS 199X</div>
+           <div style="font-size:10px; margin-top:5px">EST. 1999 • DAVAO CITY</div>
+        </div>
+        
+        <div class="r-row"><span>DATE:</span> <span>${new Date().toLocaleDateString()}</span></div>
+        <div class="r-row"><span>CUSTOMER:</span> <span>${lastOrderDetails.name}</span></div>
+        <div class="r-row"><span>LOCATION:</span> <span>${lastOrderDetails.location}</span></div>
+        <div class="r-row" style="font-weight:bold; color:#000;"><span>EST. DEL:</span> <span>${estimatedDeliveryDate}</span></div>
+        <div class="r-row"><span>PAYMENT:</span> <span>${lastOrderDetails.payment}</span></div>
+        <div style="text-align:center; margin:10px 0; font-size:12px">----------------------</div>
+        ${itemsHtml}
+        <div style="text-align:center; margin:10px 0; font-size:12px">----------------------</div>
+        
+        <div class="r-total">
+          <span>TOTAL PAID</span>
+          <span>₱${lastOrderDetails.total}</span>
+        </div>
+
+        ${lastOrderDetails.note ? `<div style="margin-top:10px; font-size:11px; border:1px solid #000; padding:5px">NOTE: ${lastOrderDetails.note}</div>` : ''}
+
+        <div class="r-footer">
+           <div style="font-size:14px; margin-bottom:5px">THANK YOU, DARLING</div>
+           <div>NO REFUNDS • ONLY VIBES</div>
+           <div class="barcode"></div>
+           <div>KEEP IT SPOOKY 🎀</div>
+        </div>
+      `;
+
+      document.getElementById('receiptContent').innerHTML = receiptHTML;
+      document.getElementById('receiptModal').style.display = 'flex';
+      
+      cart = [];
+      updateCart();
+    }
+
+    function toggleTheme(){
+      let html = document.documentElement;
+      let curr = html.getAttribute('data-theme');
+      let next = curr === 'night' ? 'day' : 'night';
+      html.setAttribute('data-theme', next);
+      document.getElementById('themeIcon').innerText = next==='night'?'☀':'☾';
+    }
+
+    // --- CHAT BOT LOGIC (EXPANDED) ---
+    function toggleChat() {
+        const box = document.getElementById('chatBox');
+        box.style.display = (box.style.display === 'flex') ? 'none' : 'flex';
+    }
+
+    function handleChatKey(e) {
+        if(e.key === 'Enter') sendChatMessage();
+    }
+
+    function sendChatMessage() {
+        const input = document.getElementById('chatInput');
+        const text = input.value.trim();
+        if(!text) return;
+
+        // Add User Message
+        const msgDiv = document.getElementById('chatMessages');
+        const userMsg = document.createElement('div');
+        userMsg.className = 'msg-user';
+        userMsg.innerText = text;
+        msgDiv.appendChild(userMsg);
+        
+        input.value = '';
+        msgDiv.scrollTop = msgDiv.scrollHeight;
+
+        // Bot Logic with Fake Delay
+        setTimeout(() => {
+            let reply = "The spirits are confused. Ask about: shipping, location, sizes, or payment.";
+            const lowerText = text.toLowerCase();
+
+            // Greeting
+            if(lowerText.includes('hello') || lowerText.includes('hi') || lowerText.includes('hey')) {
+                reply = "Hello, dark soul. 🕷️ Welcome to the Dollhaus. How can I assist?";
+            } 
+            // Logistics
+            else if(lowerText.includes('shipping') || lowerText.includes('deliver')) {
+                reply = "We ship nationwide via J&T! 📦 Davao: 1-3 days, Manila: 5-8 days.";
+            } else if(lowerText.includes('location') || lowerText.includes('where') || lowerText.includes('shop')) {
+                reply = "We are located at Unit 666, Underground Mall, Davao City. Come visit... if you dare.";
+            } else if(lowerText.includes('tracking') || lowerText.includes('track')) {
+                reply = "You will receive a tracking number via email once the goblins pack your order.";
+            }
+            // Product Info
+            else if(lowerText.includes('price') || lowerText.includes('much')) {
+                reply = "Our prices are listed on the items. We accept GCash, Maya, and COD.";
+            } else if(lowerText.includes('size') || lowerText.includes('fit') || lowerText.includes('chart')) {
+                reply = "Our sizes run true to PH standard (Asian sizing). Check the 'Quick View' on any item for details.";
+            } else if(lowerText.includes('material') || lowerText.includes('fabric')) {
+                reply = "We use high-quality velvet, lace, and cotton blends. Wash with cold water only.";
+            }
+            // Policies
+            else if(lowerText.includes('return') || lowerText.includes('refund') || lowerText.includes('exchange')) {
+                reply = "All sales are final, darling. We only accept exchanges for damaged items within 7 days.";
+            } else if(lowerText.includes('cod') || lowerText.includes('cash')) {
+                reply = "Yes! We accept Cash on Delivery nationwide.";
+            }
+            // Socials / Misc
+            else if(lowerText.includes('instagram') || lowerText.includes('facebook') || lowerText.includes('social')) {
+                reply = "Follow us @Dollhaus199X on IG and TikTok for outfit inspo!";
+            } else if(lowerText.includes('owner') || lowerText.includes('founder')) {
+                reply = "The Dollhaus was founded in 1999 by Shyziel Mendez, a coven of fashion witches in Davao.";
+            } else if(lowerText.includes('promo') || lowerText.includes('voucher') || lowerText.includes('discount')) {
+                reply = "Spin the wheel after checkout to win vouchers! Or buy 3 items for 30% off automatically.";
+            } else if(lowerText.includes('thank')) {
+                reply = "You're welcome. Stay spooky! 🎀";
+            }
+
+            addBotMessage(reply);
+        }, 1000);
+    }
+
+    function addBotMessage(text) {
+        const msgDiv = document.getElementById('chatMessages');
+        const botMsg = document.createElement('div');
+        botMsg.className = 'msg-bot';
+        botMsg.innerText = text;
+        msgDiv.appendChild(botMsg);
+        msgDiv.scrollTop = msgDiv.scrollHeight;
+    }
+
+    init();
+  </script>
+</body>
+</html>
